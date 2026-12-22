@@ -1,213 +1,213 @@
-// CẤU HÌNH MQTT KHỚP VỚI ESP32_Xe_2.ino
-// ESP32 dùng MQTT TCP port 1883; trình duyệt dùng WebSocket port 8083.
-const MQTT_URL = "ws://broker.emqx.io:8083/mqtt";
+"use strict";
 
-const TOPIC = {
-  control: "esp32/control",
-  speed: "esp32/speed",
-  h2s: "esp32/sensor/mq136",
-  nh3: "esp32/sensor/mq137"
-};
+// Khớp ESP32_Xe_2.ino. Trang HTTPS bắt buộc dùng WSS (cổng 8084).
+const MQTT_URL = location.protocol === "https:"
+  ? "wss://broker.emqx.io:8084/mqtt"
+  : "ws://broker.emqx.io:8083/mqtt";
+const TOPIC = { control: "esp32/control", speed: "esp32/speed", h2s: "esp32/sensor/mq136", nh3: "esp32/sensor/mq137" };
+const NAMES = { F: "Tiến", B: "Lùi", L: "Trái", R: "Phải", S: "Dừng" };
+const KEYS = { w: "F", arrowup: "F", s: "B", arrowdown: "B", a: "L", arrowleft: "L", d: "R", arrowright: "R" };
+const PPM_MAX = 20, HISTORY = 60, STALE_MS = 15000;
 
-let mqttClient = null;
-let currentMotion = "S";
-let lastSentSpeed = null;
-let toastTimer = null;
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
 
-const el = (id) => document.getElementById(id);
+let client = null;
+let holder = null;        // nguồn đang giữ lệnh chạy: "p<pointerId>" hoặc "k<phím>"
+let stopPending = false;  // STOP chưa gửi được, gửi lại khi có mạng
+let lastSpeed = null;
+let toastTimer;
+const sensors = { h2s: { data: [], at: 0 }, nh3: { data: [], at: 0 } };
+
+/* ---------- UI ---------- */
+const clock = () => new Date().toLocaleTimeString("vi-VN");
 
 function toast(message) {
-  const box = el("toast");
+  const box = $("#toast");
   box.textContent = message;
   box.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => box.classList.remove("show"), 2400);
 }
 
-function setMqttState(state, title, detail) {
-  el("mqttDot").className = "dot " + state;
-  el("mqttStatus").textContent = title;
-  el("mqttDetail").textContent = detail;
+function log(message) {
+  const li = document.createElement("li");
+  const time = document.createElement("time");
+  time.textContent = clock();
+  li.append(time, message);
+  $("#log").prepend(li);
+  while ($("#log").children.length > 30) $("#log").lastChild.remove();
 }
 
-function connected() {
-  return mqttClient && mqttClient.connected;
+function setStatus(state, text) {
+  if ($("#statusText").textContent === text) return;
+  $("#status").dataset.state = state;
+  $("#statusText").textContent = text;
+  log(text);
 }
 
+function showMotion(command) {
+  $("#motionState").textContent = NAMES[command];
+  $$("[data-cmd]").forEach((b) => b.classList.toggle("pressed", b.dataset.cmd === command));
+}
+
+/* ---------- Lệnh điều khiển ---------- */
 function publish(topic, value) {
-  if (!connected()) {
-    toast("MQTT chưa kết nối. Không gửi được lệnh.");
-    return false;
-  }
-  mqttClient.publish(topic, String(value), { qos: 0, retain: false });
+  if (!client?.connected) return false;
+  client.publish(topic, String(value), { qos: 0, retain: false });
   return true;
 }
 
-function sendMotion(command, force = false) {
-  if (!["F", "B", "L", "R", "S"].includes(command)) return;
-  if (!force && command === currentMotion) return;
-
-  if (publish(TOPIC.control, command)) {
-    currentMotion = command;
-    const names = { F: "TIẾN", B: "LÙI", L: "TRÁI", R: "PHẢI", S: "STOP" };
-    el("motionState").textContent = names[command];
-    el("motionState").classList.toggle("moving", command !== "S");
-  }
+function drive(command, source) {
+  if (holder) return;
+  if (!publish(TOPIC.control, command)) return toast("MQTT chưa kết nối, không gửi được lệnh");
+  holder = source;
+  showMotion(command);
+  log("Gửi lệnh: " + NAMES[command]);
 }
 
-function stopRobot(showNotice = false) {
-  // Gửi STOP kể cả khi trình duyệt nghĩ rằng xe đang dừng.
-  if (connected()) {
-    mqttClient.publish(TOPIC.control, "S", { qos: 0, retain: false });
+function stop(notify = false) {
+  const wasMoving = holder !== null;
+  holder = null;
+  showMotion("S");
+  const sent = publish(TOPIC.control, "S");
+  if (!sent && wasMoving) stopPending = true;
+  if (wasMoving) log(sent ? "Gửi lệnh: Dừng" : "Chưa gửi được lệnh Dừng");
+  if (notify) toast(sent ? "Đã gửi lệnh DỪNG" : "Mất kết nối, CHƯA gửi được lệnh DỪNG");
+}
+
+const release = (source) => { if (holder === source) stop(); };
+
+$$("[data-cmd]").forEach((button) => {
+  button.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    try { button.setPointerCapture(e.pointerId); } catch { /* không hỗ trợ */ }
+    drive(button.dataset.cmd, "p" + e.pointerId);
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((type) =>
+    button.addEventListener(type, (e) => release("p" + e.pointerId)));
+  button.addEventListener("contextmenu", (e) => e.preventDefault());
+});
+
+$("#stopBtn").addEventListener("click", () => stop(true));
+
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === "escape") return stop(true);
+  if (e.target.matches("input")) return;
+  const focused = e.target.closest("button, a");
+  const command = KEYS[key]
+    || ((key === " " || key === "enter") && focused?.dataset.cmd);
+  if (command) {
+    e.preventDefault();
+    if (!e.repeat) drive(command, "k" + key);
+  } else if (key === " " && !focused) {
+    e.preventDefault();
+    stop(true);
   }
-  currentMotion = "S";
-  el("motionState").textContent = "STOP";
-  el("motionState").classList.remove("moving");
-  document.querySelectorAll(".drive-btn").forEach(btn => btn.classList.remove("pressed"));
-  if (showNotice) toast("Đã gửi lệnh STOP");
+});
+document.addEventListener("keyup", (e) => release("k" + e.key.toLowerCase()));
+
+// Failsafe phía web; không thay thế watchdog trên ESP32.
+window.addEventListener("blur", () => stop());
+window.addEventListener("pagehide", () => stop());
+document.addEventListener("visibilitychange", () => document.hidden && stop());
+
+/* ---------- Tốc độ ---------- */
+function showSpeed(speed) {
+  $("#speedNumber").textContent = $("#speedKpi").textContent = speed;
+  $("#speed").value = speed;
+  $$("[data-speed]").forEach((b) => b.setAttribute("aria-pressed", Number(b.dataset.speed) === speed));
+}
+
+function sendSpeed(speed, force = false) {
+  if (!force && speed === lastSpeed) return;
+  if (!publish(TOPIC.speed, speed)) return toast("MQTT chưa kết nối, chưa gửi được tốc độ");
+  lastSpeed = speed;
+  log("Gửi tốc độ: " + speed);
+}
+
+$("#speed").addEventListener("input", (e) => showSpeed(Number(e.target.value)));
+$("#speed").addEventListener("change", (e) => sendSpeed(Number(e.target.value)));
+$$("[data-speed]").forEach((b) => b.addEventListener("click", () => {
+  showSpeed(Number(b.dataset.speed));
+  sendSpeed(Number(b.dataset.speed));
+}));
+
+/* ---------- Cảm biến ---------- */
+function setTag(type, cls, text) {
+  const tag = $(`[data-sensor="${type}"] .tag`);
+  tag.className = "tag " + cls;
+  tag.textContent = text;
 }
 
 function updateSensor(type, raw) {
-  const value = Number(String(raw).trim());
-  if (!Number.isFinite(value)) {
-    console.warn("Dữ liệu cảm biến không hợp lệ:", type, raw);
-    return;
-  }
+  const text = raw.trim();
+  const value = Number(text);
+  if (!text || !Number.isFinite(value)) return console.warn("Dữ liệu không hợp lệ:", type, raw);
 
-  const isH2S = type === "h2s";
-  const valueId = isH2S ? "h2sValue" : "nh3Value";
-  const meterId = isH2S ? "h2sMeter" : "nh3Meter";
-  const timeId = isH2S ? "h2sTime" : "nh3Time";
+  const sensor = sensors[type];
+  sensor.at = Date.now();
+  sensor.data.push(value);
+  if (sensor.data.length > HISTORY) sensor.data.shift();
 
-  el(valueId).textContent = value.toFixed(3);
-  // Thang hiển thị 0–20 PPM, khớp giới hạn PPM_MAX trong sketch.
-  const percent = Math.max(0, Math.min(100, (value / 20) * 100));
-  el(meterId).style.width = percent + "%";
-
-  const now = new Date();
-  const time = now.toLocaleTimeString("vi-VN");
-  el(timeId).textContent = "Cập nhật lúc " + time;
-  el("lastUpdate").textContent = "Nhận dữ liệu gần nhất: " + time;
+  $$(`[data-value="${type}"]`).forEach((n) => (n.textContent = value.toFixed(3)));
+  const points = sensor.data.map((v, i) => {
+    const x = (i / (HISTORY - 1)) * 300;
+    const y = 76 - (Math.max(0, Math.min(PPM_MAX, v)) / PPM_MAX) * 72;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  $(`[data-sensor="${type}"] path`).setAttribute("d", "M" + points.join(" L"));
+  setTag(type, "live", "Đang cập nhật");
+  $("#lastUpdate").textContent = "Cập nhật lúc " + clock();
 }
 
+setInterval(() => {
+  for (const [type, s] of Object.entries(sensors)) {
+    if (s.at && Date.now() - s.at > STALE_MS) setTag(type, "stale", "Dữ liệu cũ");
+  }
+}, 1000);
+
+/* ---------- MQTT ---------- */
 function connectMQTT() {
   if (typeof mqtt === "undefined") {
-    setMqttState("off", "THIẾU MQTT.JS", "Kiểm tra kết nối Internet");
-    toast("Không tải được MQTT.js từ CDN.");
-    return;
+    setStatus("off", "Thiếu MQTT.js");
+    return toast("Không tải được MQTT.js, hãy kiểm tra Internet");
   }
-
-  setMqttState("", "ĐANG KẾT NỐI", "broker.emqx.io · WebSocket 8083");
-
-  mqttClient = mqtt.connect(MQTT_URL, {
+  client = mqtt.connect(MQTT_URL, {
     clientId: "LIVESTOCK_WEB_" + Math.random().toString(16).slice(2, 10),
-    clean: true,
-    connectTimeout: 10000,
-    reconnectPeriod: 3000,
-    keepalive: 30
+    clean: true, connectTimeout: 10000, reconnectPeriod: 3000, keepalive: 30,
   });
-
-  mqttClient.on("connect", () => {
-    setMqttState("on", "ĐÃ KẾT NỐI MQTT", "broker.emqx.io · WebSocket 8083");
-    toast("Kết nối MQTT thành công");
-    mqttClient.subscribe([TOPIC.h2s, TOPIC.nh3], { qos: 0 }, (err) => {
-      if (err) console.error("Subscribe lỗi:", err);
-    });
-    // Đồng bộ tốc độ mặc định 200 với biến speedMotor trong ESP32_Xe_2.ino.
-    sendSpeed(Number(el("speedSlider").value), true);
+  client.on("connect", () => {
+    setStatus("on", "Đã kết nối");
+    if (stopPending) { publish(TOPIC.control, "S"); stopPending = false; log("Đã gửi bù lệnh Dừng"); }
+    client.subscribe([TOPIC.h2s, TOPIC.nh3], (err) => err && log("Không subscribe được cảm biến"));
+    sendSpeed(Number($("#speed").value), true);
   });
-
-  mqttClient.on("reconnect", () => {
-    setMqttState("", "ĐANG KẾT NỐI LẠI", "Đang thử kết nối tới EMQX");
-  });
-
-  mqttClient.on("offline", () => {
-    setMqttState("off", "MQTT OFFLINE", "Kiểm tra mạng hoặc broker");
-    stopRobot(false);
-  });
-
-  mqttClient.on("close", () => {
-    setMqttState("off", "MẤT KẾT NỐI MQTT", "Đang chờ kết nối lại");
-  });
-
-  mqttClient.on("error", (err) => {
-    console.error("MQTT error:", err);
-    setMqttState("off", "LỖI MQTT", "Xem Console để biết chi tiết");
-  });
-
-  mqttClient.on("message", (topic, payload) => {
+  client.on("reconnect", () => setStatus("wait", "Đang kết nối lại"));
+  client.on("close", () => { if (holder) stop(); setStatus("off", "Mất kết nối"); });
+  client.on("error", (err) => { console.error(err); setStatus("off", "Lỗi MQTT"); });
+  client.on("message", (topic, payload) => {
     if (topic === TOPIC.h2s) updateSensor("h2s", payload.toString());
     if (topic === TOPIC.nh3) updateSensor("nh3", payload.toString());
   });
 }
 
-// Gửi tốc độ 0–255 theo cách ESP32 đọc message.toInt().
-function sendSpeed(value, force = false) {
-  const speed = Math.max(0, Math.min(255, Math.round(Number(value))));
-  if (!Number.isFinite(speed)) return;
-  if (!force && speed === lastSentSpeed) return;
-
-  if (publish(TOPIC.speed, speed)) {
-    lastSentSpeed = speed;
-  }
-}
-
-// Nút điều hướng: nhấn giữ gửi F/B/L/R, thả nút gửi S.
-document.querySelectorAll(".drive-btn").forEach((button) => {
-  const command = button.dataset.command;
-  let activePointer = null;
-
-  button.addEventListener("pointerdown", (event) => {
-    event.preventDefault();
-    if (activePointer !== null) return;
-    activePointer = event.pointerId;
-    try { button.setPointerCapture(event.pointerId); } catch (_) {}
-    button.classList.add("pressed");
-    sendMotion(command);
-  });
-
-  const release = (event) => {
-    if (activePointer === null) return;
-    if (event && event.pointerId !== undefined && event.pointerId !== activePointer) return;
-    activePointer = null;
-    button.classList.remove("pressed");
-    sendMotion("S");
-  };
-
-  button.addEventListener("pointerup", release);
-  button.addEventListener("pointercancel", release);
-  button.addEventListener("lostpointercapture", release);
+/* ---------- Theme & điều hướng ---------- */
+const root = document.documentElement;
+if (!root.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches) root.dataset.theme = "dark";
+$("#themeToggle").addEventListener("click", () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("theme", root.dataset.theme); } catch { /* bỏ qua */ }
 });
 
-el("stopBtn").addEventListener("click", () => stopRobot(true));
+const observer = new IntersectionObserver((entries) => {
+  entries.filter((e) => e.isIntersecting).forEach((e) =>
+    $$(".nav a").forEach((a) => a.setAttribute("aria-current", a.hash === "#" + e.target.id)));
+}, { rootMargin: "-30% 0px -60% 0px" });
+$$("main section").forEach((s) => observer.observe(s));
 
-// Thanh tốc độ: cập nhật số ngay khi kéo, gửi MQTT khi thả.
-el("speedSlider").addEventListener("input", (event) => {
-  const speed = Number(event.target.value);
-  el("speedNumber").textContent = speed;
-  document.querySelectorAll(".speed-presets button").forEach(btn => {
-    btn.classList.toggle("selected", Number(btn.dataset.speed) === speed);
-  });
-});
-el("speedSlider").addEventListener("change", (event) => sendSpeed(event.target.value));
-
-document.querySelectorAll(".speed-presets button").forEach((button) => {
-  button.addEventListener("click", () => {
-    const speed = Number(button.dataset.speed);
-    el("speedSlider").value = speed;
-    el("speedNumber").textContent = speed;
-    document.querySelectorAll(".speed-presets button").forEach(btn => btn.classList.remove("selected"));
-    button.classList.add("selected");
-    sendSpeed(speed);
-  });
-});
-
-// Cố gắng gửi STOP khi rời trang hoặc chuyển tab.
-// Đây không thay thế watchdog/failsafe cần được lập trình trực tiếp trên ESP32.
-window.addEventListener("blur", () => stopRobot(false));
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stopRobot(false);
-});
-window.addEventListener("pagehide", () => stopRobot(false));
-
+$("#brokerUrl").textContent = MQTT_URL;
 connectMQTT();
