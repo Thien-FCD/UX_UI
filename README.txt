@@ -9,6 +9,7 @@ Cac file:
 - js/sensors.js: du lieu va bieu do cam bien.
 - js/alerts.js: nguong va canh bao (nguoi dung tu nhap).
 - js/analytics.js: loc, thong ke, xuat CSV.
+- js/pad.js: bo nut dieu khien noi, keo tha va tuy chinh.
 - js/mqtt.js: ket noi MQTT.
 - js/app.js: dieu huong va giao dien sang/toi.
 

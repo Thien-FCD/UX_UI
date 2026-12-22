@@ -13,6 +13,7 @@
 <script defer src="js/sensors.js"></script>
 <script defer src="js/alerts.js"></script>
 <script defer src="js/analytics.js"></script>
+<script defer src="js/pad.js"></script>
 <script defer src="js/mqtt.js"></script>
 <script defer src="js/app.js"></script>
 </head>
@@ -35,6 +36,7 @@
   <div class="status" role="status" data-state="wait" id="status">
     <i></i><span id="statusText">Đang kết nối</span>
   </div>
+  <button class="icon-btn" type="button" id="padToggle" aria-label="Bật/tắt nút điều khiển nổi" aria-pressed="false"><svg><use href="#i-pad"/></svg></button>
   <button class="estop" type="button" data-stop>DỪNG</button>
   <button class="icon-btn" type="button" id="themeToggle" aria-label="Đổi giao diện sáng/tối"><svg><use href="#i-theme"/></svg></button>
 </header>
@@ -230,6 +232,26 @@
     </article>
   </section>
 </main>
+
+<div class="pad" id="pad" hidden>
+  <button type="button" data-pad="F" data-cmd="F" aria-label="Tiến"><svg class=""><use href="#i-up"/></svg><span>Tiến</span></button>
+  <button type="button" data-pad="L" data-cmd="L" aria-label="Trái"><svg class="r270"><use href="#i-up"/></svg><span>Trái</span></button>
+  <button type="button" data-pad="S" data-stop>DỪNG</button>
+  <button type="button" data-pad="R" data-cmd="R" aria-label="Phải"><svg class="r90"><use href="#i-up"/></svg><span>Phải</span></button>
+  <button type="button" data-pad="B" data-cmd="B" aria-label="Lùi"><svg class="r180"><use href="#i-up"/></svg><span>Lùi</span></button>
+</div>
+<div class="pad-bar" id="padBar" hidden>
+  <div id="padTools" hidden>
+    <p>Kéo từng nút đến vị trí bạn muốn.</p>
+    <label>Cỡ nút <input id="padSize" type="range" min="56" max="120" step="4"></label>
+    <label>Độ rõ <input id="padOpacity" type="range" min="30" max="100" step="5"></label>
+    <label><input id="padLabels" type="checkbox"> Hiện chữ</label>
+    <button class="btn" type="button" id="padReset">Mặc định</button>
+    <button class="btn primary" type="button" id="padDone">Xong</button>
+  </div>
+  <button class="btn" type="button" id="padEdit">Chỉnh nút</button>
+  <button class="btn" type="button" id="padClose">Đóng</button>
+</div>
 
 <div class="toast" id="toast" role="status"></div>
 </body>

@@ -13,7 +13,7 @@ function publish(topic, value) {
 }
 
 function drive(command, source) {
-  if (holder) return;
+  if (holder || document.body.classList.contains("pad-edit")) return;
   if (!publish(CONFIG.topic.control, command)) return toast("MQTT chưa kết nối, không gửi được lệnh");
   holder = source;
   showMotion(command);
@@ -44,7 +44,9 @@ $$("[data-cmd]").forEach((button) => {
   button.addEventListener("contextmenu", (e) => e.preventDefault());
 });
 
-$$("[data-stop]").forEach((b) => b.addEventListener("click", () => stop(true)));
+$$("[data-stop]").forEach((b) => b.addEventListener("click", () => {
+  if (!(b.dataset.pad && document.body.classList.contains("pad-edit"))) stop(true);
+}));
 
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -52,7 +54,7 @@ document.addEventListener("keydown", (e) => {
   if (key === "escape") return stop(true);
   if (e.target.matches("input")) return;
   const focused = e.target.closest("button, a");
-  const onControl = location.hash === "#control";
+  const onControl = location.hash === "#control" || !$("#pad").hidden;
   const command = (onControl && KEYS[key])
     || ((key === " " || key === "enter") && focused?.dataset.cmd);
   if (command) {

@@ -137,8 +137,23 @@ a { color: var(--primary); }
 body:not([data-conn="on"]) .dpad [data-cmd], body:not([data-conn="on"]) .segmented, body:not([data-conn="on"]) #speed { opacity: .45; }
 #clearAlerts { margin-top: 12px; }
 
+.icon-btn[aria-pressed="true"]#padToggle { background: var(--primary); color: var(--on-primary); }
+.pad { position: fixed; z-index: 25; top: var(--bar); bottom: var(--dock, 0px); left: 0; right: 0; pointer-events: none; }
+.pad button { position: absolute; left: calc(var(--x) * (100% - var(--size))); top: calc(var(--y) * (100% - var(--size))); width: var(--size); height: var(--size); display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; background: var(--tonal); color: var(--primary); border: 2px solid var(--primary); font-weight: 700; opacity: var(--fade); pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pad button[data-stop] { background: var(--err); border-color: var(--err); color: var(--surface); }
+.pad button.pressed { background: var(--primary); color: var(--on-primary); opacity: 1; }
+.pad.no-labels button span { display: none; }
+body:not([data-conn="on"]) .pad [data-cmd] { opacity: .35; }
+body.pad-edit .pad button { cursor: grab; border-style: dashed; opacity: var(--fade); }
+.pad-bar { position: fixed; z-index: 35; top: calc(var(--bar) + 8px); right: 12px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: min(320px, calc(100vw - 24px)); }
+#padTools { display: grid; gap: 8px; width: 100%; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+#padTools label { display: flex; align-items: center; gap: 8px; }
+#padTools input[type="range"] { flex: 1; height: 28px; }
+
 @media (max-width: 1100px) { .two { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 720px) {
+  :root { --dock: 58px; }
+  .appbar { gap: 6px; padding: 0 8px; }
   .nav { top: auto; right: 0; width: auto; z-index: 30; flex-direction: row; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
   .nav a { flex: 1; flex-direction: column; gap: 2px; padding: 4px; font-size: 11px; border-radius: 12px; }
   main { margin-left: 0; padding: 16px 16px 96px; }
@@ -151,3 +166,9 @@ body:not([data-conn="on"]) .dpad [data-cmd], body:not([data-conn="on"]) .segment
   .status span { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* Khi chỉnh bố cục, nút luôn nằm trên bảng công cụ để kéo được. */
+body.pad-edit .pad { z-index: 36; }
+body.pad-edit #padClose { display: none; }
+#padTools p, #padTools label { grid-column: 1 / -1; }
+#padTools { grid-template-columns: 1fr 1fr; }

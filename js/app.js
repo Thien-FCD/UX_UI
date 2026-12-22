@@ -9,7 +9,7 @@ $("#themeToggle").addEventListener("click", () => {
 
 function route() {
   const id = $(`[data-view="${location.hash.slice(1)}"]`) ? location.hash.slice(1) : "overview";
-  if (id !== "control" && holder) stop();   // rời trang điều khiển thì dừng
+  if (holder) stop();   // đổi trang thì dừng
   $$("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== id));
   $$(".nav a").forEach((a) => a.setAttribute("aria-current", a.hash === "#" + id ? "page" : "false"));
   if (id === "analytics") renderAnalytics();
