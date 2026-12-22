@@ -1,9 +1,16 @@
 WEB DASHBOARD ROBOT GIAM SAT MOI TRUONG CHAN NUOI
 
 Cac file:
-- index.html: cau truc trang web.
-- style.css: giao dien responsive.
-- script.js: MQTT, dieu khien va nhan du lieu cam bien.
+- index.html: cau truc cac trang.
+- style.css: giao dien toi/sang, responsive.
+- js/config.js: broker, topic, thong so khop firmware.
+- js/ui.js: thong bao, nhat ky, trang thai.
+- js/control.js: dieu khien robot.
+- js/sensors.js: du lieu va bieu do cam bien.
+- js/alerts.js: nguong va canh bao (nguoi dung tu nhap).
+- js/analytics.js: loc, thong ke, xuat CSV.
+- js/mqtt.js: ket noi MQTT.
+- js/app.js: dieu huong va giao dien sang/toi.
 
 CAI DAT / CHAY
 1. Giai nen ROBOT_CHAN_NUOI_WEB.zip.
