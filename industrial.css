@@ -1,0 +1,33 @@
+/* Nạp SAU style.css */
+:root{--bg:#f4f7fb;--surface:#fff;--line:#e2e8f0;--text:#172033;--muted:#56657a;--primary:#1d5fd1;--on-primary:#fff;--tonal:#edf2f9;--ok:#15803d;--warn:#92580a;--err:#c62828;--radius:6px;--shadow:none}
+:root[data-theme="dark"]{--bg:#0b1120;--surface:#151f30;--line:#2a3a52;--text:#f8fafc;--muted:#94a3b8;--primary:#3b82f6;--on-primary:#061226;--tonal:#1b293b;--ok:#22c55e;--warn:#f59e0b;--err:#ef4444;--radius:6px;--shadow:none}
+body{font-family:Inter,Roboto,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1{font-size:24px}
+.logo,.status,.btn,.segmented,.toast,.tag,.badge,.banner,.nav a{border-radius:4px}
+.nav{background:var(--surface);border-right:1px solid var(--line);padding:12px 8px}
+.nav a[aria-current="page"]{background:var(--tonal);color:var(--text);box-shadow:inset 3px 0 var(--primary)}
+.card{padding:16px}
+.estop,.big-stop{background:#c62828;color:#fff;border-radius:4px;min-height:44px;font-weight:700}
+
+/* KPI: một dải liền thay cho 4 thẻ rời */
+.kpis{gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.kpis .card{border:0;border-radius:0}
+
+/* Bảng điều khiển */
+.readout{display:flex;flex-wrap:wrap;margin:12px 0;border-block:1px solid var(--line)}
+.readout div{flex:1 1 180px;display:block;padding:8px 12px;border:0}
+.readout dd{font:600 16px/1.5 system-ui,sans-serif}
+.dpad button{border-radius:8px;border:1px solid var(--line);color:var(--text)}
+.dpad [data-stop]{background:#c62828;color:#fff}
+.joy{position:relative;width:var(--joy,220px);height:var(--joy,220px);max-width:100%;margin:auto;border-radius:50%;border:2px solid var(--line);background:var(--tonal);touch-action:none;user-select:none;cursor:grab}
+.joy span{position:absolute;font-size:12px;color:var(--muted);pointer-events:none}
+.joy .f{top:8px;left:50%;translate:-50%}.joy .b{bottom:8px;left:50%;translate:-50%}
+.joy .l{left:10px;top:50%;translate:0 -50%}.joy .r{right:10px;top:50%;translate:0 -50%}
+.joy .zone{inset:0;margin:auto;width:var(--dead);height:var(--dead);border:1px dashed var(--muted);border-radius:50%}
+.joy .knob{inset:0;margin:auto;width:34%;height:34%;border-radius:50%;background:var(--primary);border:4px solid var(--surface)}
+body:not([data-conn="on"]) .joy{opacity:.45}
+.joy-out{text-align:center;font-weight:600;margin-top:8px}
+.settings{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px}
+.settings label{display:grid;gap:4px;color:var(--muted)}
+.big-stop{display:block;width:100%;min-height:64px;margin-top:32px;font-size:18px}
+[data-mode="dpad"] .joy-card,[data-mode="joy"] .dpad-card{display:none}
