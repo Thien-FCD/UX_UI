@@ -26,6 +26,7 @@ function log(message) {
 function setStatus(state, text) {
   if ($("#statusText").textContent === text) return;
   $("#status").dataset.state = state;
+  document.body.dataset.conn = state;
   $("#statusText").textContent = text;
   log(text);
 }

@@ -114,6 +114,29 @@ table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: 8px; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 500; }
 
+.btn { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; background: var(--tonal); }
+.btn.primary { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 600; }
+select, input[type="number"] { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 16px 0; }
+.key { display: inline-block; width: 14px; height: 3px; vertical-align: middle; background: var(--primary); }
+.key.nh3 { background: var(--alt); }
+.chart .line.nh3 { stroke: var(--alt); }
+.limit { display: grid; gap: 10px; }
+.limit label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.limit input { width: 140px; }
+#alertRows { list-style: none; }
+.alert { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 8px; }
+.alert.crit { border-left-color: var(--err); }
+.alert span { flex-basis: 100%; }
+.nav a { position: relative; }
+.badge { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--err); color: var(--surface); font-size: 11px; text-align: center; }
+
+a { color: var(--primary); }
+.priority { margin-top: 16px; }
+#topAlerts { list-style: none; }
+body:not([data-conn="on"]) .dpad [data-cmd], body:not([data-conn="on"]) .segmented, body:not([data-conn="on"]) #speed { opacity: .45; }
+#clearAlerts { margin-top: 12px; }
+
 @media (max-width: 1100px) { .two { grid-template-columns: 1fr; } .kpis { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 720px) {
   .nav { top: auto; right: 0; width: auto; z-index: 30; flex-direction: row; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
@@ -122,6 +145,8 @@ th { color: var(--muted); font-weight: 500; }
   .brand span:last-child { display: none; }
   h1 { font-size: 24px; }
   .toast { bottom: 84px; }
+  .nav a { min-width: 0; font-size: 10px; white-space: nowrap; }
+  .badge { position: absolute; top: 0; right: 4px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .status span { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
 }

@@ -52,6 +52,8 @@ function updateSensor(type, raw) {
   else setTag(type, "live", "Đang cập nhật");
 
   drawChart(type);
+  checkAlert(type, value);
+  if (location.hash === "#analytics") renderAnalytics();
   $("#lastUpdate").textContent = "Cập nhật lúc " + timeOf(Date.now());
 }
 

@@ -12,6 +12,8 @@ function route() {
   if (id !== "control" && holder) stop();   // rời trang điều khiển thì dừng
   $$("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== id));
   $$(".nav a").forEach((a) => a.setAttribute("aria-current", a.hash === "#" + id ? "page" : "false"));
+  if (id === "analytics") renderAnalytics();
+  document.title = $(`[data-view="${id}"] h1`).textContent + " · Robot chuồng trại";
   scrollTo(0, 0);
 }
 window.addEventListener("hashchange", route);
