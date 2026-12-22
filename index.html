@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Robot giám sát chuồng trại</title>
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <script defer src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
 <script defer src="js/config.js"></script>
@@ -52,49 +54,46 @@
 
 <main id="main">
   <section data-view="overview">
-    <h1>Trung tâm giám sát chăn nuôi</h1>
+    <h1 tabindex="-1">Không khí chuồng nuôi</h1>
     <p class="muted" id="lastUpdate">Chưa nhận dữ liệu cảm biến</p>
-    <div class="grid kpis">
-      <article class="card kpi"><span class="label">H₂S</span><p><strong data-value="h2s">—</strong> ppm</p></article>
-      <article class="card kpi"><span class="label">NH₃</span><p><strong data-value="nh3">—</strong> ppm</p></article>
-      <article class="card kpi"><span class="label">Chuyển động</span><p><strong id="motionState" role="status">Dừng</strong></p></article>
-      <article class="card kpi"><span class="label">Tốc độ</span><p><strong id="speedKpi">200</strong> / 255</p></article>
+    <div class="panel air">
+      <div class="gauge h2s" data-gauge="h2s">
+        <div class="gauge-head"><h2>Khí hydro sunfua <span class="muted">H₂S, MQ-136</span></h2><span class="tag" data-tag="h2s">Chờ dữ liệu</span></div>
+        <p class="reading"><strong data-value="h2s">—</strong> <span>ppm</span></p>
+        <div class="ruler" aria-hidden="true"><i class="band"></i><i class="mark warn" hidden></i><i class="mark crit" hidden></i><i class="needle" hidden></i></div>
+        <div class="scale" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+        <p class="muted range" data-range="h2s">Chưa có số đo trong phiên này.</p>
+      </div>
+      <div class="gauge nh3" data-gauge="nh3">
+        <div class="gauge-head"><h2>Khí amoniac <span class="muted">NH₃, MQ-137</span></h2><span class="tag" data-tag="nh3">Chờ dữ liệu</span></div>
+        <p class="reading"><strong data-value="nh3">—</strong> <span>ppm</span></p>
+        <div class="ruler" aria-hidden="true"><i class="band"></i><i class="mark warn" hidden></i><i class="mark crit" hidden></i><i class="needle" hidden></i></div>
+        <div class="scale" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span></div>
+        <p class="muted range" data-range="nh3">Chưa có số đo trong phiên này.</p>
+      </div>
     </div>
-    <article class="card priority">
-      <header><h3>Cảnh báo cần xử lý</h3><a href="#alerts">Xem tất cả</a></header>
-      <ul id="topAlerts"></ul>
-      <p class="muted" id="topEmpty"></p>
-    </article>
-    <p class="banner"><strong>Chưa dùng để đánh giá an toàn:</strong> firmware đọc chung GPIO34 cho cả hai cảm biến nên hai giá trị không độc lập.</p>
-    <div class="grid two">
-      <article class="card ">
-        <header><h3>H₂S <span class="muted">MQ-136</span></h3><span class="tag" data-tag="h2s">Chờ dữ liệu</span></header>
-        <p class="big"><strong data-value="h2s">—</strong> <span class="muted">ppm</span></p>
-        <div class="chart empty " data-chart="h2s">
-          <span class="ymax">ppm</span><span class="ymid"></span><span class="yzero">0</span>
-          <svg viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Biểu đồ H₂S theo thời gian, đơn vị ppm"><path class="gridline" d="M0 0H600M0 100H600M0 200H600"/><path class="line" d=""/></svg>
-          <span class="xstart"></span><span class="xend"></span><span class="nodata">Chưa có dữ liệu</span><output class="tip" hidden></output>
-        </div>
+    <p class="note">Chưa dùng để đánh giá an toàn: hai cảm biến đang đọc chung chân GPIO34 nên hai số đo không độc lập.</p>
+    <div class="split">
+      <article class="card robot">
+        <h2>Robot</h2>
+        <dl><div><dt>Chuyển động</dt><dd><span id="motionState" role="status">Dừng</span></dd></div><div><dt>Tốc độ</dt><dd><span id="speedKpi">200</span> / 255</dd></div></dl>
+        <a class="btn" href="#control">Mở điều khiển</a>
       </article>
-      <article class="card alt">
-        <header><h3>NH₃ <span class="muted">MQ-137</span></h3><span class="tag" data-tag="nh3">Chờ dữ liệu</span></header>
-        <p class="big"><strong data-value="nh3">—</strong> <span class="muted">ppm</span></p>
-        <div class="chart empty " data-chart="nh3">
-          <span class="ymax">ppm</span><span class="ymid"></span><span class="yzero">0</span>
-          <svg viewBox="0 0 600 200" preserveAspectRatio="none" role="img" aria-label="Biểu đồ NH₃ theo thời gian, đơn vị ppm"><path class="gridline" d="M0 0H600M0 100H600M0 200H600"/><path class="line" d=""/></svg>
-          <span class="xstart"></span><span class="xend"></span><span class="nodata">Chưa có dữ liệu</span><output class="tip" hidden></output>
-        </div>
+      <article class="card">
+        <header><h2>Cảnh báo cần xử lý</h2><a href="#alerts">Xem tất cả</a></header>
+        <ul id="topAlerts"></ul>
+        <p class="muted" id="topEmpty"></p>
       </article>
     </div>
   </section>
 
   <section data-view="live" hidden>
-    <h1>Giám sát thời gian thực</h1>
+    <h1 tabindex="-1">Giám sát thời gian thực</h1>
     <p class="muted">Lịch sử chỉ lưu trong phiên này, mất khi tải lại trang.</p>
-    <p class="banner"><strong>Chưa dùng để đánh giá an toàn:</strong> firmware đọc chung GPIO34 cho cả hai cảm biến nên hai giá trị không độc lập.</p>
+    <p class="note">Chưa dùng để đánh giá an toàn: hai cảm biến đang đọc chung chân GPIO34 nên hai số đo không độc lập.</p>
     <div class="grid">
       <article class="card ">
-        <header><h3>Khí H₂S <span class="muted">MQ-136</span></h3><span class="tag" data-tag="h2s">Chờ dữ liệu</span></header>
+        <header><h2>Khí H₂S <span class="muted">MQ-136</span></h2><span class="tag" data-tag="h2s">Chờ dữ liệu</span></header>
         <p class="big"><strong data-value="h2s">—</strong> <span class="muted">ppm</span></p>
         <div class="chart empty tall" data-chart="h2s">
           <span class="ymax">ppm</span><span class="ymid"></span><span class="yzero">0</span>
@@ -105,10 +104,10 @@
           <div><span>Nhỏ nhất</span><b data-min="h2s">—</b></div><div><span>Trung bình</span><b data-avg="h2s">—</b></div>
           <div><span>Lớn nhất</span><b data-max="h2s">—</b></div><div><span>Cập nhật</span><b data-time="h2s">—</b></div>
         </div>
-        <p class="muted small">Topic esp32/sensor/mq136 · chu kỳ 3 giây · dải firmware 0.001–20 ppm</p>
+        <p class="muted small">Gửi mỗi 3 giây qua topic esp32/sensor/mq136. Firmware giới hạn từ 0.001 đến 20 ppm.</p>
       </article>
       <article class="card alt">
-        <header><h3>Khí NH₃ <span class="muted">MQ-137</span></h3><span class="tag" data-tag="nh3">Chờ dữ liệu</span></header>
+        <header><h2>Khí NH₃ <span class="muted">MQ-137</span></h2><span class="tag" data-tag="nh3">Chờ dữ liệu</span></header>
         <p class="big"><strong data-value="nh3">—</strong> <span class="muted">ppm</span></p>
         <div class="chart empty tall" data-chart="nh3">
           <span class="ymax">ppm</span><span class="ymid"></span><span class="yzero">0</span>
@@ -119,13 +118,13 @@
           <div><span>Nhỏ nhất</span><b data-min="nh3">—</b></div><div><span>Trung bình</span><b data-avg="nh3">—</b></div>
           <div><span>Lớn nhất</span><b data-max="nh3">—</b></div><div><span>Cập nhật</span><b data-time="nh3">—</b></div>
         </div>
-        <p class="muted small">Topic esp32/sensor/mq137 · chu kỳ 3 giây · dải firmware 0.001–20 ppm</p>
+        <p class="muted small">Gửi mỗi 3 giây qua topic esp32/sensor/mq137. Firmware giới hạn từ 0.001 đến 20 ppm.</p>
       </article>
     </div>
   </section>
 
   <section data-view="analytics" hidden>
-    <h1>Phân tích dữ liệu</h1>
+    <h1 tabindex="-1">Phân tích dữ liệu</h1>
     <p class="muted">Chỉ gồm dữ liệu nhận từ lúc mở trang (tối đa khoảng 30 phút).</p>
     <div class="toolbar">
       <label>Khoảng <select id="range"><option value="5">5 phút</option><option value="15">15 phút</option><option value="0" selected>Cả phiên</option></select></label>
@@ -141,16 +140,16 @@
       </div>
     </article>
     <article class="card table">
-      <table><thead><tr><th>Khí</th><th>Số mẫu</th><th>Nhỏ nhất</th><th>Trung bình</th><th>Lớn nhất</th></tr></thead><tbody id="statRows"></tbody></table>
+      <table><thead><tr><th scope="col">Khí</th><th scope="col">Số mẫu</th><th scope="col">Nhỏ nhất</th><th scope="col">Trung bình</th><th scope="col">Lớn nhất</th></tr></thead><tbody id="statRows"></tbody></table>
     </article>
   </section>
 
   <section data-view="alerts" hidden>
-    <h1>Trung tâm cảnh báo</h1>
+    <h1 tabindex="-1">Trung tâm cảnh báo</h1>
     <p class="banner">Ngưỡng và cảnh báo chỉ lưu trên trình duyệt này, chỉ hoạt động khi trang đang mở. Hai cảm biến đang dùng chung GPIO34 nên không dùng để đánh giá an toàn.</p>
     <div class="grid two">
       <form class="card limit" data-limit="h2s" novalidate>
-        <h3>Ngưỡng H₂S (ppm)</h3>
+        <h2>Ngưỡng H₂S (ppm)</h2>
         <label>Cảnh báo <input name="warn" type="number" min="0.001" max="20" step="any" inputmode="decimal"></label>
         <label>Nguy hiểm <input name="crit" type="number" min="0.001" max="20" step="any" inputmode="decimal"></label>
         <label>Duy trì (số mẫu) <input name="hold" type="number" min="1" max="20" step="1" value="1" inputmode="numeric"></label>
@@ -158,7 +157,7 @@
         <output class="muted small"></output>
       </form>
       <form class="card limit" data-limit="nh3" novalidate>
-        <h3>Ngưỡng NH₃ (ppm)</h3>
+        <h2>Ngưỡng NH₃ (ppm)</h2>
         <label>Cảnh báo <input name="warn" type="number" min="0.001" max="20" step="any" inputmode="decimal"></label>
         <label>Nguy hiểm <input name="crit" type="number" min="0.001" max="20" step="any" inputmode="decimal"></label>
         <label>Duy trì (số mẫu) <input name="hold" type="number" min="1" max="20" step="1" value="1" inputmode="numeric"></label>
@@ -167,7 +166,7 @@
       </form>
     </div>
     <article class="card table">
-      <header><h3>Danh sách cảnh báo</h3><label>Lọc <select id="alertFilter"><option value="open">Chưa xử lý</option><option value="new">Mới</option><option value="done">Đã xử lý</option><option value="all">Tất cả</option></select></label></header>
+      <header><h2>Danh sách cảnh báo</h2><label>Lọc <select id="alertFilter"><option value="open">Chưa xử lý</option><option value="new">Mới</option><option value="done">Đã xử lý</option><option value="all">Tất cả</option></select></label></header>
       <ul id="alertRows"></ul>
       <p class="muted" id="alertEmpty">Không có cảnh báo.</p>
       <button class="btn" type="button" id="clearAlerts">Xoá lịch sử</button>
@@ -175,10 +174,10 @@
   </section>
 
   <section data-view="control" hidden>
-    <h1>Điều khiển robot</h1>
+    <h1 tabindex="-1">Điều khiển robot</h1>
     <div class="grid two">
       <article class="card">
-        <header><h3>Hướng di chuyển</h3><span class="muted">Giữ để chạy, thả để dừng</span></header>
+        <header><h2>Hướng di chuyển</h2><span class="muted">Giữ để chạy, thả để dừng</span></header>
         <div class="dpad">
           <button type="button" data-cmd="F" aria-label="Tiến"><svg><use href="#i-up"/></svg>Tiến</button>
           <button type="button" data-cmd="L" aria-label="Trái"><svg class="r270"><use href="#i-up"/></svg>Trái</button>
@@ -189,7 +188,7 @@
         <p class="hint muted"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc phím mũi tên · <kbd>Space</kbd> / <kbd>Esc</kbd> dừng</p>
       </article>
       <article class="card">
-        <header><h3><label for="speed">Tốc độ động cơ</label></h3></header>
+        <header><h2><label for="speed">Tốc độ động cơ</label></h2></header>
         <p class="big"><strong id="speedNumber">200</strong> <span class="muted">/ 255</span></p>
         <input id="speed" type="range" min="0" max="255" value="200">
         <div class="segmented" role="group" aria-label="Mức tốc độ">
@@ -203,10 +202,10 @@
   </section>
 
   <section data-view="system" hidden>
-    <h1>Thiết bị và kết nối</h1>
+    <h1 tabindex="-1">Thiết bị và kết nối</h1>
     <div class="grid two">
       <article class="card">
-        <header><h3>Kết nối MQTT</h3></header>
+        <header><h2>Kết nối MQTT</h2></header>
         <dl>
           <div><dt>WebSocket</dt><dd id="brokerUrl"></dd></div>
           <div><dt>Điều khiển</dt><dd>esp32/control</dd></div>
@@ -217,13 +216,13 @@
         <p class="banner danger">Broker công cộng, topic chưa có xác thực. Không dùng để vận hành robot ở môi trường công khai.</p>
       </article>
       <article class="card">
-        <header><h3>Nhật ký</h3></header>
-        <ol class="log" id="log" aria-live="polite"></ol>
+        <header><h2>Nhật ký</h2></header>
+        <ol class="log" id="log" aria-live="polite" tabindex="0" aria-label="Nhật ký"></ol>
       </article>
     </div>
     <article class="card table">
-      <header><h3>Thiết bị và cảm biến</h3></header>
-      <table><thead><tr><th>Thiết bị</th><th>Vai trò</th><th>Dữ liệu lên web</th></tr></thead><tbody>
+      <header><h2>Thiết bị và cảm biến</h2></header>
+      <table><thead><tr><th scope="col">Thiết bị</th><th scope="col">Vai trò</th><th scope="col">Dữ liệu lên web</th></tr></thead><tbody>
         <tr><td>ESP32 robot</td><td>Đọc cảm biến, lái động cơ BTS7960</td><td>H₂S, NH₃</td></tr>
         <tr><td>MQ-136</td><td>Khí H₂S, GPIO34</td><td>ppm</td></tr>
         <tr><td>MQ-137</td><td>Khí NH₃, GPIO34</td><td>ppm</td></tr>

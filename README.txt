@@ -13,6 +13,8 @@ Cac file:
 - js/mqtt.js: ket noi MQTT.
 - js/app.js: dieu huong va giao dien sang/toi.
 
+Giao dien can Internet de tai font Be Vietnam Pro va MQTT.js.
+
 CAI DAT / CHAY
 1. Giai nen ROBOT_CHAN_NUOI_WEB.zip.
 2. Mo thu muc bang Visual Studio Code.

@@ -9,6 +9,29 @@ function setTag(type, cls, text) {
   $$(`[data-tag="${type}"]`).forEach((tag) => { tag.className = "tag " + cls; tag.textContent = text; });
 }
 
+// Thước 0–20 ppm: kim là số đo mới nhất, dải là khoảng min–max, vạch là ngưỡng đã đặt.
+function drawGauge(type) {
+  const box = $(`[data-gauge="${type}"]`);
+  const values = SENSORS[type].data.map((p) => p.v);
+  const at = (v) => (Math.min(v, CONFIG.ppmMax) / CONFIG.ppmMax) * 100 + "%";
+  const limit = limits[type];
+  for (const key of ["warn", "crit"]) {
+    const mark = box.querySelector(`.mark.${key}`);
+    mark.hidden = !limit;
+    if (limit) mark.style.left = at(limit[key]);
+  }
+  const needle = box.querySelector(".needle");
+  needle.hidden = !values.length;
+  if (!values.length) return;
+  const last = values.at(-1), min = Math.min(...values), max = Math.max(...values);
+  needle.style.left = at(last);
+  const band = box.querySelector(".band");
+  band.style.left = at(min);
+  band.style.width = `calc(${at(max)} - ${at(min)})`;
+  box.dataset.level = limit ? (last >= limit.crit ? "crit" : last >= limit.warn ? "warn" : "") : "";
+  box.querySelector(".range").textContent = `Trong phiên này từ ${min.toFixed(3)} đến ${max.toFixed(3)} ppm.`;
+}
+
 // Trục giá trị tự co theo dữ liệu, tối đa bằng PPM_MAX.
 const axisMax = (data) => Math.min(CONFIG.ppmMax, [1, 2, 5, 10, 20].find((n) => n >= Math.max(...data.map((p) => p.v))) ?? 20);
 
@@ -53,6 +76,7 @@ function updateSensor(type, raw) {
 
   drawChart(type);
   checkAlert(type, value);
+  drawGauge(type);
   if (location.hash === "#analytics") renderAnalytics();
   $("#lastUpdate").textContent = "Cập nhật lúc " + timeOf(Date.now());
 }

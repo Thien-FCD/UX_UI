@@ -44,18 +44,19 @@ function checkAlert(type, value) {
 }
 
 function renderAlerts() {
+  Object.keys(SENSORS).forEach(drawGauge);
   const filter = $("#alertFilter").value;
   const list = alerts.filter((a) => filter === "all" || (filter === "open" ? a.state !== "done" : a.state === filter));
   $("#alertRows").replaceChildren(...list.map((a) => {
     const row = document.createElement("li");
     row.className = "alert " + a.level;
     const title = document.createElement("strong");
-    title.textContent = `${LEVELS[a.level]} · ${SENSORS[a.type].name}`;
+    title.textContent = `${LEVELS[a.level]}: ${SENSORS[a.type].name}`;
     const info = document.createElement("span");
-    info.textContent = `${new Date(a.start).toLocaleString("vi-VN")} · lúc phát sinh ${a.value.toFixed(3)} ppm · đỉnh ${a.peak.toFixed(3)} ppm · ${a.ended ? "đã về dưới ngưỡng lúc " + timeOf(a.ended) : "chưa về dưới ngưỡng"}`;
+    info.textContent = `${new Date(a.start).toLocaleString("vi-VN")}, lúc phát sinh ${a.value.toFixed(3)} ppm, đỉnh ${a.peak.toFixed(3)} ppm, ${a.ended ? "đã về dưới ngưỡng lúc " + timeOf(a.ended) : "chưa về dưới ngưỡng"}`;
     const trail = document.createElement("span");
     trail.className = "muted small";
-    trail.textContent = [STATES[a.state], ...a.history.map((h) => `${timeOf(h.t)} ${h.text}`)].join(" · ");
+    trail.textContent = [STATES[a.state], ...a.history.map((h) => `${timeOf(h.t)} ${h.text}`)].join(", ");
     row.append(title, info, trail);
     for (const [state, label] of [["ack", "Xác nhận"], ["done", "Đã xử lý"]]) {
       if (a.state === "done" || a.state === state) continue;
@@ -79,7 +80,7 @@ function renderAlerts() {
   $("#topAlerts").replaceChildren(...top.map((a) => {
     const item = document.createElement("li");
     item.className = "alert " + a.level;
-    item.textContent = `${LEVELS[a.level]} · ${SENSORS[a.type].name} · đỉnh ${a.peak.toFixed(3)} ppm · ${new Date(a.start).toLocaleString("vi-VN")}`;
+    item.textContent = `${LEVELS[a.level]}: ${SENSORS[a.type].name}, đỉnh ${a.peak.toFixed(3)} ppm, ${new Date(a.start).toLocaleString("vi-VN")}`;
     return item;
   }));
   $("#topEmpty").hidden = top.length > 0;
